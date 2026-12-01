@@ -28,6 +28,9 @@ make run
 # Run all tests (requires activated venv)
 make test
 
+# Type check with ty (config in pyproject.toml under [tool.ty])
+make typecheck
+
 # Clean UV cache
 make nuke
 ```
@@ -96,6 +99,7 @@ Different Oura Ring data types sync differently:
 - Tests use `mocker.patch()` to mock `httpx.AsyncClient` and API responses
 - All async functions must be decorated with `@pytest.mark.asyncio`
 - Test structure: `tests/` mirrors `src/` directory structure
+- Type checking: [ty](https://docs.astral.sh/ty/) runs in CI before tests; `make typecheck` must pass (warnings count as errors)
 
 ## Configuration
 

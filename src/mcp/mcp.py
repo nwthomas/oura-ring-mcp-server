@@ -2,7 +2,6 @@ import sys
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
-
 from src.mcp.constants import SERVER_NAME, SERVER_PORT
 from src.oura_ring.routes import (
     get_oura_ring_daily_cardiovascular_age,

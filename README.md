@@ -98,6 +98,12 @@ Finally, you can run the project with the following command:
 make run
 ```
 
+To type check the project with [ty](https://docs.astral.sh/ty/), run:
+
+```sh
+make typecheck
+```
+
 ### Claude Desktop Setup
 
 This MCP server is currently setup to be run/accessed by a model locally (on your local computer with something like [Claude Desktop](https://claude.com/download)). You can follow the [Anthropic local MCP server](https://modelcontextprotocol.io/docs/develop/connect-local-servers) setup options to run it locally. It will integrate with any LLM that has MCP client wrappers setup.
@@ -140,6 +146,7 @@ More information can be found in the [Oura Ring API Documentation](https://cloud
 - [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)
 - [Pydantic](https://docs.pydantic.dev/latest/)
 - [Pytest](https://docs.pytest.org/en/stable/)
+- [ty](https://github.com/astral-sh/ty)
 - [uv](https://github.com/astral-sh/uv)
 
 ## Resources
