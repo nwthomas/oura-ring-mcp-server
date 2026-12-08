@@ -10,14 +10,22 @@ license = { text = "MIT" }
 dependencies = [
     "httpx==0.28.1",
     "mcp[cli]==1.17.0",
-    "pydantic==2.12.0",
-    "anyio==4.11.0",
-    "requests==2.33.0",
+    "python-dotenv==1.1.1",
 ]
+
+[project.scripts]
+oura-ring-mcp = "oura_ring_mcp.server:main"
 
 [project.urls]
 Repository = "https://github.com/nwthomas/oura-ring-mcp-server"
 Issues = "https://github.com/nwthomas/oura-ring-mcp-server/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oura_ring_mcp"]
 
 [dependency-groups]
 dev = [
@@ -25,14 +33,13 @@ dev = [
     "pytest-asyncio==1.2.0",
     "pytest-mock==3.15.1",
     "ty==1.0.0",
-    "types-requests==2.33.0.20261030",
 ]
 
 [tool.ty.environment]
 python-version = "3.14"
 
 [tool.ty.src]
-include = ["src", "tests", "main.py"]
+include = ["src", "tests"]
 
 [tool.ty.terminal]
 error-on-warning = true

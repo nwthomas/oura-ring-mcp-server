@@ -4,7 +4,7 @@ nuke:
 	uv cache clean
 
 run:
-	uv run main.py
+	uv run oura-ring-mcp
 
 sync install i:
 	uv sync --reinstall

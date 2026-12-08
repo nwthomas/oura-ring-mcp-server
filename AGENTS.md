@@ -45,32 +45,36 @@ make nuke
 
 ### Core Structure
 
-**Entry Point**: `main.py` calls `start_server()` which launches the MCP server on stdio transport.
+All source lives in a single installable package, `src/oura_ring_mcp/`.
 
-**MCP Layer** (`src/mcp/`):
+**Entry Point**: The `oura-ring-mcp` console script (defined in `pyproject.toml` under `[project.scripts]`) calls `main()` in `server.py`, which loads configuration, wires up the auth/client stack, and launches the MCP server on stdio transport. `python -m oura_ring_mcp` does the same.
 
-- `mcp.py`: Defines the FastMCP server and registers tool handlers using `@mcp.tool()` decorators
-- Each tool is a thin async wrapper that calls corresponding Oura Ring API route functions
+**MCP Layer** (`src/oura_ring_mcp/`):
+
+- `server.py`: Creates the FastMCP instance via `build_server()` and defines the `main()` entrypoint
+- `tools.py`: `register_tools(server, client)` registers every tool using `@server.tool()` decorators
+- Each tool is a thin async wrapper that calls the shared `OuraRingClient.fetch_user_collection()`
 - Tools accept date ranges in `YYYY-MM-DD` format and return data as dictionaries
 
-**Oura Ring Integration** (`src/oura_ring/`):
+**Oura Ring Integration** (`src/oura_ring_mcp/`):
 
-- `routes.py`: API endpoint functions for each Oura Ring data type (sleep, activity, heart rate, etc.)
-- `utils.py`: OAuth2 token management (fetch, refresh, store), request building, and pagination handling
-- `constants.py`: Environment variables, API base URL, and token configuration
+- `client.py`: `OuraRingClient` handles authenticated requests, pagination via `next_token`, and 401 retry-after-refresh
+- `auth.py`: `TokenManager` handles OAuth2 token fetch, refresh, in-memory caching, and atomic disk persistence
+- `endpoints.py`: Usercollection endpoint path constants
+- `config.py`: `Settings` dataclass and `load_settings()`, which reads environment variables (and `.env`) once at startup
 
 **Token Management Flow**:
 
-1. On server start, `load_or_fetch_tokens()` loads tokens from `tokens.json`
+1. On first API request, `TokenManager.load_or_fetch_tokens()` loads tokens from `tokens.json`
 2. If tokens don't exist, fetches them using `OURA_RING_USER_CODE` from `.env`
-3. On every request, refreshes access token using the refresh token
+3. On 401 responses, refreshes the access token using the refresh token and retries once
 4. Tokens are cached in-memory and persisted to `tokens.json`
 
 **Request Flow**:
 
 1. MCP tool receives request with date range
-2. Route function constructs Oura Ring API URL and params
-3. `make_oura_ring_request()` handles authentication, pagination via `next_token`, and aggregates results
+2. `OuraRingClient.fetch_user_collection()` constructs the Oura Ring API URL and params
+3. The client handles authentication, pagination via `next_token`, and aggregates results
 4. All data across pages is collected and returned as `{"data": [...]}`
 
 ### OAuth2 Setup
@@ -96,16 +100,16 @@ Different Oura Ring data types sync differently:
 ## Testing
 
 - Test framework: pytest with pytest-asyncio and pytest-mock
-- Tests use `mocker.patch()` to mock `httpx.AsyncClient` and API responses
+- Tests inject mocked `httpx.AsyncClient` instances into `TokenManager` and `OuraRingClient` instead of patching module globals
 - All async functions must be decorated with `@pytest.mark.asyncio`
-- Test structure: `tests/` mirrors `src/` directory structure
+- Test structure: `tests/` contains `test_auth.py`, `test_client.py`, and `test_server.py`
 - Type checking: [ty](https://docs.astral.sh/ty/) runs in CI before tests; `make typecheck` must pass (warnings count as errors)
 
 ## Configuration
 
-- **Server**: Name and port defined in `src/mcp/constants.py`
-- **API**: Base URL and timeouts in `src/oura_ring/constants.py`
-- **Secrets**: All credentials loaded via `python-dotenv` from `.env` file
+- **Server**: Name defined in `src/oura_ring_mcp/server.py`
+- **API**: Base URL, endpoints, and timeouts in `src/oura_ring_mcp/config.py` and `src/oura_ring_mcp/endpoints.py`
+- **Secrets**: All credentials loaded via `python-dotenv` from `.env` file, resolved once at startup by `load_settings()`
 - **Token Storage**: Local `tokens.json` file (gitignored)
 
 ## MCP Client Configuration
@@ -117,7 +121,7 @@ Claude Desktop setup example:
   "mcpServers": {
     "oura-ring": {
       "command": "/Users/<username>/.local/bin/uv",
-      "args": ["--directory", "/path/to/oura-ring-mcp-server", "run", "main.py"]
+      "args": ["--directory", "/path/to/oura-ring-mcp-server", "run", "oura-ring-mcp"]
     }
   }
 }
