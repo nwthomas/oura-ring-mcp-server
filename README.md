@@ -121,7 +121,7 @@ If you're using [Claude Desktop](https://claude.com/download), you can easily se
         "--directory",
         "/Users/<your username here>/<path to repository here>/oura-ring-mcp-server",
         "run",
-        "main.py"
+        "oura-ring-mcp"
       ]
     }
   }
@@ -144,7 +144,6 @@ More information can be found in the [Oura Ring API Documentation](https://cloud
 ## Built With
 
 - [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)
-- [Pydantic](https://docs.pydantic.dev/latest/)
 - [Pytest](https://docs.pytest.org/en/stable/)
 - [ty](https://github.com/astral-sh/ty)
 - [uv](https://github.com/astral-sh/uv)
