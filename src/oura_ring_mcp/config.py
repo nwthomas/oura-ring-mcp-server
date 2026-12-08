@@ -1,8 +1,7 @@
 """Runtime configuration for the Oura Ring MCP server.
 
 Configuration is resolved from environment variables (and an optional local
-``.env`` file) once at server startup via :func:`load_settings`, rather than
-at module import time, so tests can construct :class:`Settings` directly.
+``.env`` file) at server startup via :func:`load_settings`.
 """
 
 import os

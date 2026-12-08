@@ -33,7 +33,6 @@ def mock_http_client() -> Any:
 
 @pytest.fixture
 def token_response() -> MagicMock:
-    """A mocked successful OAuth token response."""
     return MagicMock(
         status_code=200,
         json=MagicMock(

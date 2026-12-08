@@ -12,7 +12,6 @@ from oura_ring_mcp.config import Settings
 
 
 def error_response(status_code: int, error: str, description: str) -> MagicMock:
-    """Build a mocked OAuth error response."""
     return MagicMock(
         status_code=status_code,
         json=MagicMock(return_value={"error": error, "error_description": description}),

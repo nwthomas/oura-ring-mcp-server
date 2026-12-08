@@ -23,7 +23,6 @@ def make_client(
 
 
 def data_response(data: list[Any], next_token: str | None = None) -> MagicMock:
-    """Build a mocked paginated usercollection response."""
     response = MagicMock()
     payload: dict[str, Any] = {"data": data}
     if next_token is not None:

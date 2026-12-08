@@ -25,7 +25,6 @@ class OuraRingClient:
         self._http = http_client
 
     def build_request_headers(self) -> dict[str, str]:
-        """Build request headers for Oura Ring API requests."""
         return {
             "Accept": "application/json",
             "Authorization": f"Bearer {self._auth.get_access_token()}",
@@ -33,7 +32,6 @@ class OuraRingClient:
         }
 
     async def _get(self, url: str, params: dict[str, Any]) -> httpx.Response:
-        """Send an authenticated GET request to the Oura Ring API."""
         return await self._http.get(url, headers=self.build_request_headers(), params=params)
 
     async def _get_after_refresh(self, url: str, params: dict[str, Any]) -> httpx.Response:

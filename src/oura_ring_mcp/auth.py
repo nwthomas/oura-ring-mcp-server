@@ -1,10 +1,4 @@
-"""OAuth2 token lifecycle for the Oura Ring API.
-
-The :class:`TokenManager` fetches a token pair from a one-time user code,
-caches it in memory, persists it to disk, and refreshes it as needed. An
-httpx client is injected so tests can supply a mock without touching the
-network.
-"""
+"""OAuth2 token lifecycle for the Oura Ring API."""
 
 import asyncio
 import json
@@ -77,16 +71,13 @@ class TokenManager:
             pass
 
     def set_tokens(self, access_token: str, refresh_token: str) -> None:
-        """Set tokens in memory."""
         self._tokens[ACCESS_TOKEN_KEY] = access_token
         self._tokens[REFRESH_TOKEN_KEY] = refresh_token
 
     def get_access_token(self) -> str | None:
-        """Return the current access token."""
         return self._tokens.get(ACCESS_TOKEN_KEY)
 
     def get_refresh_token(self) -> str | None:
-        """Return the current refresh token."""
         return self._tokens.get(REFRESH_TOKEN_KEY)
 
     def _raise_for_token_error(
